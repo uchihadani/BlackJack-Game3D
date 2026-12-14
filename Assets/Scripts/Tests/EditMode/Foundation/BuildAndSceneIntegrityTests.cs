@@ -108,27 +108,36 @@ namespace TwentyThree.Tests.EditMode.Foundation
                     OpenSceneMode.Single);
                 UnityEngine.Camera playerCamera = FindComponents<UnityEngine.Camera>(gameRoomScene).Single();
                 Assert.That(playerCamera.targetTexture, Is.Not.Null);
+                Assert.That(playerCamera.targetTexture.filterMode, Is.EqualTo(FilterMode.Point));
+                Assert.That(playerCamera.targetTexture.antiAliasing, Is.EqualTo(1));
+                Assert.That(playerCamera.targetTexture.width, Is.EqualTo(480));
+                Assert.That(playerCamera.targetTexture.height, Is.EqualTo(270));
+                Transform spawn = GameObject.Find("PlayerSpawn").transform;
+                Assert.That(Vector3.Distance(playerCamera.transform.position, spawn.position + Vector3.up * 4.6f),
+                    Is.LessThan(0.001f));
+                Assert.That(Vector3.Angle(playerCamera.transform.forward,
+                    spawn.rotation * Quaternion.Euler(11f, 0f, 0f) * Vector3.forward), Is.LessThan(0.05f));
                 Assert.That(FindComponents<AudioListener>(gameRoomScene), Has.Count.EqualTo(1));
                 Assert.That(FindComponents<EventSystem>(gameRoomScene), Has.Count.EqualTo(1));
                 AssertUiActionsAreAssigned(FindComponents<InputSystemUIInputModule>(gameRoomScene).Single());
                 Assert.That(FindComponents<InputContextController>(gameRoomScene), Has.Count.EqualTo(1));
                 PlayerModeController playerModes = FindComponents<PlayerModeController>(gameRoomScene).Single();
                 CharacterController characterController = playerModes.GetComponent<CharacterController>();
-                Assert.That(characterController.height, Is.EqualTo(2.7f).Within(0.001f));
+                Assert.That(characterController.height, Is.EqualTo(4.9f).Within(0.001f));
                 Assert.That(characterController.radius, Is.EqualTo(0.45f).Within(0.001f));
-                Assert.That(characterController.center.y, Is.EqualTo(1.35f).Within(0.001f));
+                Assert.That(characterController.center.y, Is.EqualTo(2.45f).Within(0.001f));
                 Assert.That(characterController.stepOffset, Is.EqualTo(0.4f).Within(0.001f));
                 Assert.That(
                     playerModes.transform.Find("CameraPivot").localPosition.y,
-                    Is.EqualTo(2.4f).Within(0.001f));
+                    Is.EqualTo(4.6f).Within(0.001f));
 
                 SerializedObject serializedPlayerModes = new SerializedObject(playerModes);
                 Assert.That(
                     serializedPlayerModes.FindProperty("standingEyeHeight").floatValue,
-                    Is.EqualTo(2.4f).Within(0.001f));
+                    Is.EqualTo(4.6f).Within(0.001f));
                 Assert.That(
                     serializedPlayerModes.FindProperty("seatedEyeHeight").floatValue,
-                    Is.EqualTo(1.75f).Within(0.001f));
+                    Is.EqualTo(3.55f).Within(0.001f));
 
                 InteractionScanner scanner = playerModes.GetComponent<InteractionScanner>();
                 Assert.That(scanner, Is.Not.Null);

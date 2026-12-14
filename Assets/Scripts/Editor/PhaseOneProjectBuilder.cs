@@ -35,10 +35,10 @@ namespace TwentyThree.Editor
             "Assets/GameContent/Environment/PixelRenderTexture.renderTexture";
         private const string InteractableLayerName = "Interactable";
         private const string SeatPrompt = "Interactuar — Sentarse en la mesa";
-        private const float PlayerHeight = 2.7f;
+        private const float PlayerHeight = 4.9f;
         private const float PlayerRadius = 0.45f;
-        private const float StandingEyeHeight = 2.4f;
-        private const float SeatedEyeHeight = 1.75f;
+        private const float StandingEyeHeight = 4.6f;
+        private const float SeatedEyeHeight = 3.55f;
         private const float InteractionDistance = 3f;
 
         private static readonly Color BackgroundColor = new Color(0.025f, 0.018f, 0.04f, 1f);
@@ -173,6 +173,7 @@ namespace TwentyThree.Editor
                 Transform pitchPivot = new GameObject("CameraPivot").transform;
                 pitchPivot.SetParent(root.transform, false);
                 pitchPivot.localPosition = new Vector3(0f, StandingEyeHeight, 0f);
+                pitchPivot.localRotation = Quaternion.Euler(11f, 0f, 0f);
 
                 GameObject cameraObject = new GameObject("MainCamera");
                 cameraObject.tag = "MainCamera";
@@ -252,6 +253,7 @@ namespace TwentyThree.Editor
                 EditorUtility.SetDirty(playerCamera);
                 ConfigureCharacterController(characterController);
                 pitchPivot.localPosition = new Vector3(0f, StandingEyeHeight, 0f);
+                pitchPivot.localRotation = Quaternion.Euler(11f, 0f, 0f);
                 EditorUtility.SetDirty(pitchPivot);
 
                 SetObjectReference(input, "inputActions", inputActions);
@@ -419,8 +421,8 @@ namespace TwentyThree.Editor
             GameObject playerSpawn = new GameObject("PlayerSpawn");
             playerSpawn.transform.SetParent(gameplayRoot.transform, false);
             playerSpawn.transform.SetPositionAndRotation(
-                new Vector3(-0.3f, 3.02f, 36f),
-                Quaternion.Euler(0f, 180f, 0f));
+                new Vector3(4.8f, 3.02f, 39f),
+                Quaternion.Euler(0f, 224f, 0f));
 
             GameObject player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab, scene);
             player.name = "PlayerRig";
@@ -445,6 +447,8 @@ namespace TwentyThree.Editor
             InteractionPromptPresenter promptPresenter = canvas.gameObject.AddComponent<InteractionPromptPresenter>();
             SetObjectReference(promptPresenter, "scanner", scanner);
             SetObjectReference(promptPresenter, "promptLabel", prompt);
+            SetObjectReference(promptPresenter, "playerModes", playerModes);
+            SetObjectReference(promptPresenter, "crosshair", crosshair.gameObject);
 
             GameObject pausePanel = CreatePanel("PausePanel", canvas.transform, PanelColor, new Vector2(620f, 430f));
             CreateText("PauseTitle", pausePanel.transform, "Pausa", 46f, Color.white, new Vector2(0f, 135f), new Vector2(500f, 70f));
@@ -616,8 +620,8 @@ namespace TwentyThree.Editor
             }
 
             collider.isTrigger = true;
-            collider.center = new Vector3(0f, 1.6f, 0f);
-            collider.size = new Vector3(2f, 3.6f, 1.5f);
+            collider.center = new Vector3(0f, PlayerHeight * 0.5f, 0f);
+            collider.size = new Vector3(2f, PlayerHeight, 1.5f);
             EditorUtility.SetDirty(collider);
         }
 
@@ -710,6 +714,13 @@ namespace TwentyThree.Editor
 
             pixelCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
             pixelCanvas.sortingOrder = 0;
+            PixelViewport viewport = pixelImage.GetComponent<PixelViewport>();
+            if (viewport == null)
+            {
+                viewport = pixelImage.gameObject.AddComponent<PixelViewport>();
+            }
+
+            SetObjectReference(viewport, "viewCamera", playerCamera);
             pixelImage.texture = renderTexture;
             pixelImage.raycastTarget = false;
             EditorUtility.SetDirty(pixelCanvas);

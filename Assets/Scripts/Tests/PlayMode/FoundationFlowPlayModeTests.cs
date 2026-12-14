@@ -75,6 +75,31 @@ namespace TwentyThree.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator PixelViewportKeepsSquarePixelsAndRestoresTheOriginalTarget()
+        {
+            yield return SceneManager.LoadSceneAsync("10_GameRoom", LoadSceneMode.Single);
+            yield return null;
+
+            PixelViewport viewport = Object.FindAnyObjectByType<PixelViewport>();
+            RawImage display = viewport.GetComponent<RawImage>();
+            UnityEngine.Camera camera = Object.FindAnyObjectByType<UnityEngine.Camera>();
+            RectTransform rect = display.rectTransform;
+            rect.anchorMin = rect.anchorMax = Vector2.zero;
+            rect.sizeDelta = new Vector2(1440f, 1080f);
+            Assert.That(display.texture, Is.SameAs(camera.targetTexture));
+            Assert.That(camera.targetTexture.width, Is.EqualTo(360));
+            Assert.That(camera.targetTexture.height, Is.EqualTo(270));
+            Assert.That(camera.targetTexture.filterMode, Is.EqualTo(FilterMode.Point));
+
+            rect.sizeDelta = new Vector2(2560f, 1080f);
+            Assert.That(camera.targetTexture.width, Is.EqualTo(640));
+            Assert.That(display.texture, Is.SameAs(camera.targetTexture));
+            viewport.enabled = false;
+            Assert.That(camera.targetTexture.width, Is.EqualTo(480));
+            Assert.That(display.texture, Is.SameAs(camera.targetTexture));
+        }
+
+        [UnityTest]
         public IEnumerator CameraDoesNotRotateWithoutLookInput()
         {
             yield return SceneManager.LoadSceneAsync("10_GameRoom", LoadSceneMode.Single);
@@ -119,13 +144,25 @@ namespace TwentyThree.Tests.PlayMode
             FirstPersonLookController look = modes.GetComponent<FirstPersonLookController>();
             Transform seat = GameObject.Find("SeatAnchor").transform;
             Transform exit = GameObject.Find("ExitAnchor").transform;
+            Transform pivot = modes.transform.Find("CameraPivot");
+            Quaternion standingPitch = pivot.localRotation;
+            GameObject crosshair = GameObject.Find("Crosshair");
+            Assert.That(crosshair, Is.Not.Null);
 
             Assert.That(modes.TryEnterSeat(seat, exit), Is.True);
             Assert.That(modes.CurrentMode, Is.EqualTo(PlayerControlMode.SeatedAtTable));
             Assert.That(input.CurrentContext, Is.EqualTo(TwentyThree.Application.Input.ControlContext.Table));
             Assert.That(movement.MovementEnabled, Is.False);
             Assert.That(look.LookEnabled, Is.False);
-            Assert.That(modes.transform.Find("CameraPivot").localPosition.y, Is.EqualTo(1.75f).Within(0.001f));
+            Assert.That(pivot.localPosition.y, Is.EqualTo(3.55f).Within(0.001f));
+            Assert.That(pivot.localEulerAngles.x, Is.EqualTo(19f).Within(0.01f));
+            Assert.That(crosshair.activeSelf, Is.False);
+            GameRoomMenuPresenter pause = Object.FindAnyObjectByType<GameRoomMenuPresenter>();
+            pause.Open();
+            pause.Close();
+            Assert.That(modes.CurrentMode, Is.EqualTo(PlayerControlMode.SeatedAtTable));
+            Assert.That(crosshair.activeSelf, Is.False);
+            Assert.That(pivot.localEulerAngles.x, Is.EqualTo(19f).Within(0.01f));
 
             modes.ExitSeat();
             Assert.That(modes.CurrentMode, Is.EqualTo(PlayerControlMode.Exploration));
@@ -133,7 +170,9 @@ namespace TwentyThree.Tests.PlayMode
             Assert.That(Vector3.Distance(modes.transform.position, exit.position), Is.LessThan(0.001f));
             Assert.That(movement.MovementEnabled, Is.True);
             Assert.That(look.LookEnabled, Is.True);
-            Assert.That(modes.transform.Find("CameraPivot").localPosition.y, Is.EqualTo(2.4f).Within(0.001f));
+            Assert.That(pivot.localPosition.y, Is.EqualTo(4.6f).Within(0.001f));
+            Assert.That(Quaternion.Angle(pivot.localRotation, standingPitch), Is.LessThan(0.05f));
+            Assert.That(crosshair.activeSelf, Is.True);
         }
 
         [UnityTest]
@@ -156,7 +195,7 @@ namespace TwentyThree.Tests.PlayMode
 
             UnityEngine.Camera playerCamera = Object.FindAnyObjectByType<UnityEngine.Camera>();
             BoxCollider interactionCollider = GameObject.Find("TableInteraction").GetComponent<BoxCollider>();
-            Assert.That(playerCamera.transform.position.y, Is.EqualTo(5.42f).Within(0.001f));
+            Assert.That(playerCamera.transform.position.y, Is.EqualTo(7.62f).Within(0.001f));
             Assert.That(interactionCollider.isTrigger, Is.True);
             Assert.That(interactionCollider.bounds.min.y, Is.LessThan(playerCamera.transform.position.y));
             Assert.That(interactionCollider.bounds.max.y, Is.GreaterThan(playerCamera.transform.position.y));
@@ -189,8 +228,10 @@ namespace TwentyThree.Tests.PlayMode
 
         private static IEnumerator WaitForScene(string sceneName)
         {
-            const int maximumFrames = 300;
-            for (int frame = 0; frame < maximumFrames; frame++)
+            // Batch mode can advance hundreds of frames while Unity is still reading scene assets.
+            const double timeoutSeconds = 5;
+            double deadline = Time.realtimeSinceStartupAsDouble + timeoutSeconds;
+            while (Time.realtimeSinceStartupAsDouble < deadline)
             {
                 if (SceneManager.GetActiveScene().name == sceneName)
                 {
@@ -200,7 +241,7 @@ namespace TwentyThree.Tests.PlayMode
                 yield return null;
             }
 
-            Assert.Fail($"Scene '{sceneName}' did not load within {maximumFrames} frames.");
+            Assert.Fail($"Scene '{sceneName}' did not load within {timeoutSeconds} seconds.");
         }
     }
 }
