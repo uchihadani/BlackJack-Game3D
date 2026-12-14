@@ -23,12 +23,14 @@ namespace TwentyThree.Presentation.Player
         [SerializeField] private FirstPersonMovementController movement;
         [SerializeField] private FirstPersonLookController look;
         [SerializeField] private Transform viewPivot;
-        [SerializeField, Min(0f)] private float standingEyeHeight = 2.4f;
-        [SerializeField, Min(0f)] private float seatedEyeHeight = 1.75f;
+        [SerializeField, Min(0f)] private float standingEyeHeight = 4.6f;
+        [SerializeField, Min(0f)] private float seatedEyeHeight = 3.55f;
+        [SerializeField, Range(0f, 85f)] private float seatedPitch = 19f;
 
         private CharacterController _characterController;
         private Vector3 _returnPosition;
         private Quaternion _returnRotation;
+        private Quaternion _returnViewRotation;
         private Transform _explicitExitPose;
         private PlayerControlMode _modeBeforeUserInterface;
 
@@ -86,9 +88,11 @@ namespace TwentyThree.Presentation.Player
 
             _returnPosition = transform.position;
             _returnRotation = transform.rotation;
+            _returnViewRotation = viewPivot.localRotation;
             _explicitExitPose = exitPose;
 
             Teleport(seatPose.position, seatPose.rotation);
+            viewPivot.localRotation = Quaternion.Euler(seatedPitch, 0f, 0f);
             ApplyMode(PlayerControlMode.SeatedAtTable);
             return true;
         }
@@ -108,6 +112,7 @@ namespace TwentyThree.Presentation.Player
                 : _returnRotation;
 
             Teleport(exitPosition, exitRotation);
+            viewPivot.localRotation = _returnViewRotation;
             _explicitExitPose = null;
             ApplyMode(PlayerControlMode.Exploration);
         }
