@@ -187,6 +187,8 @@ namespace TwentyThree.Tests.EditMode.Gameplay
             Assert.That(session.Phase, Is.EqualTo(GamePhase.EventDecision));
             Assert.That(session.DealerCardCount, Is.EqualTo(2));
             Assert.That(session.PendingContentDecision.TechnicalCode, Is.EqualTo("EV-03"));
+            Assert.That(session.ReadModel.PlayerCards[2].IsHidden, Is.True);
+            Assert.That(session.ReadModel.VisiblePlayerTotal, Is.Null);
 
             session.TryResolveContentDecision(ContentDecisionOption.Accept);
 
@@ -264,6 +266,7 @@ namespace TwentyThree.Tests.EditMode.Gameplay
             session.TryConfirmBet(Money.FromCoins(5));
             session.TryStand();
             Assert.That(session.LastResolution.Value.Outcome, Is.EqualTo(HandOutcome.Loss));
+            Assert.That(session.ReadModel.Outcome, Is.EqualTo(HandOutcome.Loss));
 
             session.TryContinue();
             session.TryConfirmBet(Money.FromCoins(5));
@@ -283,6 +286,7 @@ namespace TwentyThree.Tests.EditMode.Gameplay
             luckyCoin.TryConfirmBet(Money.FromCoins(5));
 
             Assert.That(luckyCoin.LastResolution.Value.Outcome, Is.EqualTo(HandOutcome.NormalWin));
+            Assert.That(luckyCoin.ReadModel.VisiblePlayerTotal, Is.EqualTo(23));
             Assert.That(luckyCoin.PlayerCards, Has.Count.EqualTo(3));
             Assert.That(luckyCoin.TableItems.Any(item => item.Id == ItemId.IT05), Is.False);
 
@@ -404,6 +408,7 @@ namespace TwentyThree.Tests.EditMode.Gameplay
             session.TryResolveContentDecision(ContentDecisionOption.Accept);
 
             CardReadModel distorted = session.ReadModel.PlayerCards.First(card => card.IsDistorted);
+            Assert.That(distorted.DistortionDuration, Is.Not.Null);
             Assert.That(
                 session.TryExpireTimedCardDistortion(distorted.CardId.Value).Succeeded,
                 Is.True);

@@ -13,7 +13,8 @@ namespace TwentyThree.Application.Gameplay
             CardSuit? suit,
             int? displayedValue,
             bool isDistorted,
-            bool hasMechanicalOverride)
+            bool hasMechanicalOverride,
+            System.TimeSpan? distortionDuration = null)
         {
             Recipient = recipient;
             Position = position;
@@ -24,6 +25,7 @@ namespace TwentyThree.Application.Gameplay
             DisplayedValue = displayedValue;
             IsDistorted = isDistorted;
             HasMechanicalOverride = hasMechanicalOverride;
+            DistortionDuration = distortionDuration;
         }
 
         public CardRecipient Recipient { get; }
@@ -43,5 +45,7 @@ namespace TwentyThree.Application.Gameplay
         public bool IsDistorted { get; }
 
         public bool HasMechanicalOverride { get; }
+
+        public System.TimeSpan? DistortionDuration { get; }
     }
 }

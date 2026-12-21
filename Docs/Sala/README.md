@@ -2,11 +2,17 @@
 
 ## Recorrido
 
-Desde `00_Bootstrap`, elegir **Nueva partida**. La entrada muestra el tapete bajo la lámpara, el respaldo que marca dónde sentarse y el televisor a la derecha. Para tomar asiento, acercarse al respaldo y apuntar al centro de la silla. Al levantarse se recupera la inclinación de exploración.
+Desde `00_Bootstrap`, elegir **Nueva partida**. Acercarse al respaldo de la silla, apuntar al centro y pulsar **E**. El Dealer se acerca y apoya las manos sobre el borde del tapete. Para jugar hace falta la sesión que se crea al comenzar la partida desde el menú. Si se abre `10_GameRoom` directamente, se pueden inspeccionar el reposo y la aparición.
 
 ![Entrada a la sala](Entrada.png)
 
 ![Vista desde la mesa](Mesa.png)
+
+[Ver una mano grabada en Unity](Dealer.mp4)
+
+Elegí la apuesta con **Subir** y **Bajar**, y confirmá con **Repartir**. **Todo** apuesta el saldo disponible. Podés usar el mouse, las flechas y Enter o la navegación del mando. **Pedir** suma una carta. **Plantarse** cede el turno al Dealer. El objetivo es llegar a 23 sin pasarse.
+
+Con **Esc** se congela la animación. **Q** permite levantarse. Al volver a la silla se recuperan las cartas y cualquier decisión pendiente, sin repetir la apuesta. En el mando, el botón sur sirve para sentarse y el botón este para levantarse.
 
 ![Menú principal](Portada.png)
 
@@ -26,12 +32,37 @@ La sala conserva sus modelos y texturas. La lámpara concentra la luz sobre el p
 | Inclinación al sentarse | `PlayerModeController.seatedPitch` | 19° hacia abajo |
 | Imagen 3D | `PixelRenderTexture` y `PixelViewport` | 480 × 270 en 16:9, altura fija y ancho adaptable, filtrado puntual |
 | Sombreado y tramado | `Sala/PixelDisplay.mat` | Intensidad de borde 0,45 y 40 niveles de color |
-| Decoración e iluminación local | `Environment/Sala` en la escena | Instancia de `Assets/GameContent/Environment/Sala/Sala.prefab` |
+| Decoración e iluminación local | `Environment/Sala` en la escena | La marquesina se eleva a 11,1 para despejar la silueta desde la silla |
+| Dealer | `Assets/Prefabs/DealerAnimation/Dealer.prefab` | Origen del paño en (−0.287, 4.18, 24.51). La instancia referencia al `PlayerModeController` de la sala |
+| Cartas y materiales | `Assets/GameContent/Dealer` | El atlas contiene cuatro filas de palos. La quinta incluye el dorso y el 1 fijo de Miau |
 
 El material de pantalla procesa la vista 3D antes de superponer la interfaz. El menú usa una captura del propio tapete con un degradado para leer los botones. Si se reconstruye la base desde el editor, mantener sincronizadas las medidas de `PhaseOneProjectBuilder`, el prefab y el volumen de interacción.
 
-## Alcance y próxima fase
+## El Dealer
 
-El arranque conecta la sesión y las preferencias con las escenas. Las reglas de cartas, deuda, presión y objetos permanecen en las capas de dominio y aplicación. En esta iteración las pilas de fichas son decorativas. El reparto, la mano del Dealer y las apuestas visibles corresponden a la fase 4 del [plan del proyecto](../Roadmap).
+El cubo y los guantes pertenecen a `AnimacionDealer.fbx`. El ojo de fósforo del televisor reaparece en el mascarón y en el dorso. La cornamenta usa el hierro, el latón y el ámbar de la sala. El violeta señala una oferta o tensión, el rojo acompaña una derrota o una crisis y el azul marca una victoria del jugador.
 
-Para esa fase conviene validar primero el tamaño de los índices de las cartas a 270 píxeles de alto. Después, reservar el centro para las manos y comprobar que los mensajes y las decisiones se lean en 4:3, 16:9 y pantallas panorámicas.
+### Material revisado en las ramas
+
+| Rama al integrar el Dealer | Qué se aprovechó |
+| --- | --- |
+| `main` (`db893f4`) y `Animations_and_model3d` (`3d99490`) | Ambas tenían el mismo árbol de archivos, incluido el modelo con diez clips. Se conserva el FBX original como dependencia del prefab. |
+| `FedeBurnierotto` (`47ac827`) y `visual/sala-pixel-art` (`0a3b12a`) | Las dos versiones de la sala coincidían. Se mantuvieron la cámara, el tramado, los materiales y los objetos de la mesa. |
+| `UI` (`52ab359`) | El prototipo de UI Toolkit ya estaba integrado. La mesa usa el sistema de botones y el EventSystem de la escena jugable. |
+| `AssetsySprites` (`608c9b2`) | Aporta la lupa y la moneda. Ambos modelos quedan disponibles en esa rama para la presentación de objetos. |
+
+### Flujo de animación
+
+`DealerTable` coordina la animación con la información pública de la sesión. `DealerActor` mezcla los estados de `Dealer.controller` por nombre. Cada estado usa el nombre de su clip. `DealerCards` anima las dos filas y el volteo de la carta oculta. Las decisiones, el cálculo del total y los pagos siguen en la sesión.
+
+| Momento | Clips del FBX |
+| --- | --- |
+| Explorar y sentarse | `Idle`, `Aparicion_Dealer` |
+| Confirmar la apuesta y repartir | `Inicio_Mano`, `Reparto_Cartas` |
+| Ofrecer y sostener una carta | `Aparicion_Carta`, `Estatico_aparicion_Carta` |
+| Esperar y entregar cartas adicionales | `Espera_decision_de_reparto`, `Reparto_otra_carta_mas` |
+| Perder o ganar contra el Dealer | `Risa_Dealer_pierdeJugador`, `Dealer_molesto_jugadorGana` |
+
+En Test Runner, `DealerTablePlayModeTests` reproduce tres situaciones con semillas fijas. La 0 interrumpe el reparto con Apagón. La 13 presenta Tercer ojo durante el turno del Dealer. Con la 15, pedir lleva a una derrota y plantarse a una victoria.
+
+Las pilas de fichas siguen siendo decorativas. La mesa permite jugar manos, resolver ofertas, cerrar rondas y saldar la deuda completa cuando hay fondos. La administración de objetos, los pagos parciales y la tienda quedan fuera de esta integración.

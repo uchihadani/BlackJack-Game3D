@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using TwentyThree.Domain.Economy;
+using TwentyThree.Domain.Gameplay;
 using TwentyThree.Domain.Items;
 using TwentyThree.Domain.Psychology;
 
@@ -23,7 +24,8 @@ namespace TwentyThree.Application.Gameplay
             int? visibleDealerTotal,
             IReadOnlyList<ItemInstance> tableItems,
             IReadOnlyList<ItemInstance> storedItems,
-            PendingContentDecision pendingDecision)
+            PendingContentDecision pendingDecision,
+            HandOutcome? outcome = null)
         {
             Phase = phase;
             AvailableMoney = availableMoney;
@@ -41,6 +43,7 @@ namespace TwentyThree.Application.Gameplay
             TableItems = tableItems;
             StoredItems = storedItems;
             PendingDecision = pendingDecision;
+            Outcome = outcome;
         }
 
         public GamePhase Phase { get; }
@@ -74,5 +77,8 @@ namespace TwentyThree.Application.Gameplay
         public IReadOnlyList<ItemInstance> StoredItems { get; }
 
         public PendingContentDecision PendingDecision { get; }
+
+        // The result is public. The dealer's unrevealed score is not.
+        public HandOutcome? Outcome { get; }
     }
 }

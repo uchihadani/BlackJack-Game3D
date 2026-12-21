@@ -3,6 +3,7 @@ using NUnit.Framework;
 using TwentyThree.Bootstrap;
 using TwentyThree.Domain.Economy;
 using TwentyThree.Presentation.Camera;
+using TwentyThree.Presentation.Dealer;
 using TwentyThree.Presentation.Input;
 using TwentyThree.Presentation.Movement;
 using TwentyThree.Presentation.Player;
@@ -72,6 +73,16 @@ namespace TwentyThree.Tests.PlayMode
             Assert.That(bootstrap.RunSessionController.Current.RemainingDebt, Is.EqualTo(Money.FromCoins(200)));
             Assert.That(bootstrap.RunSessionController.Current.CurrentCycleNumber, Is.EqualTo(1));
             Assert.That(bootstrap.RunSessionController.Current.CurrentRoundNumber, Is.EqualTo(1));
+
+            PlayerModeController player = Object.FindAnyObjectByType<PlayerModeController>();
+            DealerTable table = Object.FindAnyObjectByType<DealerTable>();
+            DealerControls controls = table.GetComponentInChildren<DealerControls>(true);
+            Assert.That(player.TryEnterSeat(GameObject.Find("SeatAnchor").transform, null), Is.True);
+            yield return new WaitForSeconds(1.8f);
+            Assert.That(controls.isActiveAndEnabled, Is.True);
+            Assert.That(table.IsAnimating, Is.False);
+            Assert.That(EventSystem.current.currentSelectedGameObject.GetComponent<Button>(), Is.Not.Null);
+            Assert.That(bootstrap.RunSessionController.Current.HasLockedBet, Is.False);
         }
 
         [UnityTest]

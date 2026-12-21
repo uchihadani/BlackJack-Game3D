@@ -29,12 +29,20 @@ namespace TwentyThree.Presentation.UI
         private void OnEnable()
         {
             input.PauseRequested += Toggle;
+            playerModes.ModeChanged += UpdateEventSystem;
+            UpdateEventSystem(playerModes.CurrentMode);
         }
 
         private void OnDisable()
         {
             input.PauseRequested -= Toggle;
+            playerModes.ModeChanged -= UpdateEventSystem;
             Time.timeScale = 1f;
+        }
+
+        private void UpdateEventSystem(PlayerControlMode mode)
+        {
+            eventSystemRoot.SetActive(mode != PlayerControlMode.Exploration);
         }
 
         private void OnDestroy()
@@ -70,7 +78,6 @@ namespace TwentyThree.Presentation.UI
             _isOpen = true;
             playerModes.OpenUserInterface();
             menuPanel.SetActive(true);
-            eventSystemRoot.SetActive(true);
             Time.timeScale = 0f;
             resumeButton.Select();
         }
@@ -83,7 +90,6 @@ namespace TwentyThree.Presentation.UI
             }
 
             _isOpen = false;
-            eventSystemRoot.SetActive(false);
             menuPanel.SetActive(false);
             Time.timeScale = 1f;
             playerModes.CloseUserInterface();

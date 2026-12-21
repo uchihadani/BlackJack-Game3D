@@ -30,11 +30,12 @@ namespace TwentyThree.Application.Gameplay
                     LucidityMaximum,
                     playerViews,
                     dealerViews,
-                    CalculateVisibleTotal(playerViews),
+                    LastResolution?.PlayerScore.Total ?? CalculateVisibleTotal(playerViews),
                     CalculateVisibleTotal(dealerViews),
                     CopyItems(TableItems),
                     CopyItems(StoredItems),
-                    PendingContentDecision);
+                    PendingContentDecision,
+                    LastResolution?.Outcome);
             }
         }
 
@@ -68,7 +69,7 @@ namespace TwentyThree.Application.Gameplay
                               (_blackoutActive ||
                                recipient == CardRecipient.Player &&
                                index == 2 &&
-                               _distractedActive ||
+                               (_deferredPlayerThirdCard.HasValue || _distractedActive) ||
                                isHoleCard && !DealerHoleCardRevealed);
                 if (hidden)
                 {
@@ -108,7 +109,8 @@ namespace TwentyThree.Application.Gameplay
                     card.Suit,
                     displayedValue,
                     distorted,
-                    hasOverride);
+                    hasOverride,
+                    perception?.FalseValueDuration);
             }
 
             return Array.AsReadOnly(views);
