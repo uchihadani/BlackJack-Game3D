@@ -6019,6 +6019,16 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 8578603781f67d644820def1cd23f20e, type: 3}
+--- !u!95 &215767121 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 8188754022108489947, guid: 8578603781f67d644820def1cd23f20e, type: 3}
+  m_PrefabInstance: {fileID: 215767120}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &215767122 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4406378381389361136, guid: 8578603781f67d644820def1cd23f20e, type: 3}
+  m_PrefabInstance: {fileID: 215767120}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &217282316
 GameObject:
   m_ObjectHideFlags: 0
@@ -11105,6 +11115,7 @@ GameObject:
   - component: {fileID: 262017184}
   - component: {fileID: 262017186}
   - component: {fileID: 262017185}
+  - component: {fileID: 262017187}
   m_Layer: 0
   m_Name: Luz de la mesa
   m_TagString: Untagged
@@ -11112,6 +11123,24 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &262017187
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 262017183}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1121585e11854f239831c48b0fa577e9, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: TwentyThree.Presentation::TwentyThree.Presentation.Dealer.DealerRoomFeedback
+  player: {fileID: 380078730}
+  dealer: {fileID: 215767121}
+  dealingHand: {fileID: 215767122}
+  signGlow: {fileID: 6993574778000157724}
+  rightChips: {fileID: 6993574778000157725}
+  leftChips: {fileID: 6993574778000157726}
 --- !u!4 &262017184
 Transform:
   m_ObjectHideFlags: 0
@@ -80727,6 +80756,21 @@ PrefabInstance:
 --- !u!4 &6993574778000157723 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6119897089506799361, guid: 72e59cd03e34b9743b2b5bdaeb055f4b, type: 3}
+  m_PrefabInstance: {fileID: 6993574778000157722}
+  m_PrefabAsset: {fileID: 0}
+--- !u!108 &6993574778000157724 stripped
+Light:
+  m_CorrespondingSourceObject: {fileID: 1135108823287643660, guid: 72e59cd03e34b9743b2b5bdaeb055f4b, type: 3}
+  m_PrefabInstance: {fileID: 6993574778000157722}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &6993574778000157725 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4542932457475780420, guid: 72e59cd03e34b9743b2b5bdaeb055f4b, type: 3}
+  m_PrefabInstance: {fileID: 6993574778000157722}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &6993574778000157726 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3815746936319568210, guid: 72e59cd03e34b9743b2b5bdaeb055f4b, type: 3}
   m_PrefabInstance: {fileID: 6993574778000157722}
   m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807

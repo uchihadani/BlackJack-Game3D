@@ -8,7 +8,7 @@ Desde `00_Bootstrap`, elegir **Nueva partida**. Acercarse al respaldo de la sill
 
 ![Vista desde la mesa](Mesa.png)
 
-[Ver una mano grabada en Unity](Dealer.mp4)
+[Ver los diez clips del Dealer en tres manos grabadas en Unity](Dealer.mp4)
 
 Elegí la apuesta con **Subir** y **Bajar**, y confirmá con **Repartir**. **Todo** apuesta el saldo disponible. Podés usar el mouse, las flechas y Enter o la navegación del mando. **Pedir** suma una carta. **Plantarse** cede el turno al Dealer. El objetivo es llegar a 23 sin pasarse.
 
@@ -40,7 +40,7 @@ El material de pantalla procesa la vista 3D antes de superponer la interfaz. El 
 
 ## El Dealer
 
-El cubo y los guantes pertenecen a `AnimacionDealer.fbx`. El ojo de fósforo del televisor reaparece en el mascarón y en el dorso. La cornamenta usa el hierro, el latón y el ámbar de la sala. El violeta señala una oferta o tensión, el rojo acompaña una derrota o una crisis y el azul marca una victoria del jugador.
+El cubo y los guantes pertenecen a `AnimacionDealer.fbx`. El ojo de fósforo del televisor reaparece en el mascarón y en el dorso. La cornamenta usa el hierro, el latón y el ámbar de la sala. El violeta señala una oferta o tensión y el rojo acompaña una derrota o una crisis. Al ganar, incluso con un 23 inicial, el ojo y los guantes se vuelven azules. La máscara conserva su color.
 
 ### Material revisado en las ramas
 
@@ -55,14 +55,23 @@ El cubo y los guantes pertenecen a `AnimacionDealer.fbx`. El ojo de fósforo del
 
 `DealerTable` coordina la animación con la información pública de la sesión. `DealerActor` mezcla los estados de `Dealer.controller` por nombre. Cada estado usa el nombre de su clip. `DealerCards` anima las dos filas y el volteo de la carta oculta. Las decisiones, el cálculo del total y los pagos siguen en la sesión.
 
-| Momento | Clips del FBX |
-| --- | --- |
-| Explorar y sentarse | `Idle`, `Aparicion_Dealer` |
-| Confirmar la apuesta y repartir | `Inicio_Mano`, `Reparto_Cartas` |
-| Ofrecer y sostener una carta | `Aparicion_Carta`, `Estatico_aparicion_Carta` |
-| Esperar y entregar cartas adicionales | `Espera_decision_de_reparto`, `Reparto_otra_carta_mas` |
-| Perder o ganar contra el Dealer | `Risa_Dealer_pierdeJugador`, `Dealer_molesto_jugadorGana` |
+| Momento | Clip del FBX | Segundo del [video](Dealer.mp4) |
+| --- | --- | --- |
+| Explorar | `Idle` | 0 |
+| Sentarse | `Aparicion_Dealer` | 4,4 |
+| Confirmar la apuesta | `Inicio_Mano` | 7,2 |
+| Repartir | `Reparto_Cartas` | 8,5 |
+| Esperar la decisión | `Espera_decision_de_reparto` | 10,5 |
+| Ofrecer una carta | `Aparicion_Carta` | 12,1 |
+| Sostener la oferta | `Estatico_aparicion_Carta` | 13,3 |
+| Entregar una carta adicional | `Reparto_otra_carta_mas` | 16 |
+| Victoria del jugador | `Dealer_molesto_jugadorGana` | 16,6 y 37,2 |
+| Derrota del jugador | `Risa_Dealer_pierdeJugador` | 27,9 |
 
-En Test Runner, `DealerTablePlayModeTests` reproduce tres situaciones con semillas fijas. La 0 interrumpe el reparto con Apagón. La 13 presenta Tercer ojo durante el turno del Dealer. Con la 15, pedir lleva a una derrota y plantarse a una victoria.
+Las dos esperas tienen muy poco movimiento en el FBX. Al decidir si pedir o plantarse, el Dealer mantiene la última pose del reparto. Mientras sostiene una oferta, la pose se reproduce en bucle.
+
+En `10_GameRoom`, el componente `DealerRoomFeedback` de `Luz de la mesa` sigue la mano que reparte. El tapete se atenúa durante la oferta y el resplandor del letrero acompaña la risa. Las fichas saltan al bajar la mano del Dealer después de una victoria. La pausa congela estos efectos y levantarse restablece las luces y las fichas.
+
+En Test Runner, `DealerTablePlayModeTests` verifica los clips y el encuadre con semillas fijas. La 0 interrumpe el reparto con Apagón. La 10 da un 23 inicial. La 13 presenta Tercer ojo durante el turno del Dealer. Con la 15, pedir lleva a una derrota y plantarse a una victoria.
 
 Las pilas de fichas siguen siendo decorativas. La mesa permite jugar manos, resolver ofertas, cerrar rondas y saldar la deuda completa cuando hay fondos. La administración de objetos, los pagos parciales y la tienda quedan fuera de esta integración.

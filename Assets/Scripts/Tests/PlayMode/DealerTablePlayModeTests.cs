@@ -56,11 +56,14 @@ namespace TwentyThree.Tests.PlayMode
             yield return Motion("Inicio_Mano");
             yield return Motion("Reparto_Cartas");
             yield return Ready();
+            yield return Motion("Espera_decision_de_reparto");
             Assert.That(_table.GetComponent<DealerCards>().Count, Is.EqualTo(6));
             Assert.That(_game.ReadModel.DealerCards[2].IsHidden, Is.True);
             Assert.That(_game.ReadModel.VisibleDealerTotal, Is.Null);
             Press("Plantarse");
+            yield return Motion("Aparicion_Carta");
             yield return Ready();
+            yield return Motion("Estatico_aparicion_Carta");
             Assert.That(_game.DealerHoleCardRevealed, Is.True);
             Assert.That(_game.PendingContentDecision.TechnicalCode, Is.EqualTo("SC-04"));
             Assert.That(_game.ReadModel.Outcome, Is.Null);
@@ -74,6 +77,7 @@ namespace TwentyThree.Tests.PlayMode
             Assert.That(_game.ObserverFailures, Is.Empty);
             Press("Otra mano");
             yield return Ready();
+            yield return Motion("Idle");
             Assert.That(_table.GetComponent<DealerCards>().Count, Is.Zero);
             _player.ExitSeat();
             Assert.That(_controls.isActiveAndEnabled, Is.False);
@@ -101,6 +105,82 @@ namespace TwentyThree.Tests.PlayMode
             yield return Motion("Dealer_molesto_jugadorGana");
             Assert.That(_game.ReadModel.Outcome, Is.EqualTo(HandOutcome.NormalWin));
             yield return Ready();
+            AssertVictoryBlue();
+        }
+
+        [UnityTest]
+        public IEnumerator InitialTwentyThreeAlsoTriggersBlueReaction()
+        {
+            yield return Sit(10);
+            yield return Ready();
+            Press("Repartir");
+            yield return Motion("Dealer_molesto_jugadorGana");
+            Assert.That(_game.ReadModel.Outcome, Is.EqualTo(HandOutcome.InitialTwentyThree));
+            yield return Ready();
+            AssertVictoryBlue();
+        }
+
+        private void AssertVictoryBlue()
+        {
+            var properties = new MaterialPropertyBlock();
+            _animator.GetComponentInChildren<SkinnedMeshRenderer>().GetPropertyBlock(properties);
+            foreach (var name in new[] { "_Ember", "_Glove" })
+            {
+                Color color = properties.GetColor(name);
+                Assert.That(color.r, Is.EqualTo(0.38f).Within(0.01f), name);
+                Assert.That(color.g, Is.EqualTo(0.8f).Within(0.01f), name);
+                Assert.That(color.b, Is.EqualTo(1f).Within(0.01f), name);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator RoomFeedbackPausesAndResetsEvenDuringTheStrike()
+        {
+            yield return Sit(10);
+            _player.ExitSeat();
+            var lamp = Object.FindAnyObjectByType<DealerRoomFeedback>().GetComponent<Light>();
+            var glow = GameObject.Find("Resplandor del letrero").GetComponent<Light>();
+            var chips = GameObject.Find("Fichas oscuras").transform;
+            float tableRest = lamp.intensity;
+            float signRest = glow.intensity;
+            Vector3 chipsRest = chips.localPosition;
+            Quaternion aim = lamp.transform.localRotation;
+
+            // Keep the short impact visible even on slower test runners.
+            float previousStep = Time.captureDeltaTime;
+            try
+            {
+                Time.captureDeltaTime = 1f / 60f;
+                Enter();
+                yield return Ready();
+                Press("Repartir");
+                yield return Motion("Inicio_Mano");
+                Assert.That(Quaternion.Angle(aim, lamp.transform.localRotation), Is.GreaterThan(1f));
+                yield return Motion("Dealer_molesto_jugadorGana");
+                for (int frame = 0; frame < 60 && chips.localPosition.y <= chipsRest.y + 0.03f; frame++)
+                    yield return null;
+                Vector3 raised = chips.localPosition;
+                Assert.That(raised.y, Is.GreaterThan(chipsRest.y));
+                Assert.That(glow.intensity, Is.LessThan(signRest));
+
+                var pause = Object.FindAnyObjectByType<GameRoomMenuPresenter>();
+                pause.Open();
+                float frozen = lamp.intensity;
+                yield return null;
+                yield return null;
+                Assert.That(chips.localPosition, Is.EqualTo(raised));
+                Assert.That(lamp.intensity, Is.EqualTo(frozen));
+                pause.Close();
+                _player.ExitSeat();
+                Assert.That(chips.localPosition, Is.EqualTo(chipsRest));
+                Assert.That(lamp.intensity, Is.EqualTo(tableRest));
+                Assert.That(glow.intensity, Is.EqualTo(signRest));
+                Assert.That(Quaternion.Angle(aim, lamp.transform.localRotation), Is.LessThan(0.01f));
+            }
+            finally
+            {
+                Time.captureDeltaTime = previousStep;
+            }
         }
 
         [UnityTest]
@@ -108,11 +188,14 @@ namespace TwentyThree.Tests.PlayMode
         {
             yield return Sit(0);
             yield return Ready();
+            var lamp = Object.FindAnyObjectByType<DealerRoomFeedback>().GetComponent<Light>();
+            float beforeOffer = lamp.intensity;
             Press("Repartir");
             yield return Motion("Aparicion_Carta");
             yield return Ready();
             Assert.That(_game.PendingContentDecision.TechnicalCode, Is.EqualTo("SC-03"));
             Assert.That(_table.transform.Find("Oferta").gameObject.activeSelf, Is.True);
+            Assert.That(lamp.intensity, Is.LessThan(beforeOffer));
             _player.ExitSeat();
             Assert.That(_table.transform.Find("Oferta").gameObject.activeSelf, Is.False);
             Enter();
@@ -160,10 +243,26 @@ namespace TwentyThree.Tests.PlayMode
         private IEnumerator Motion(string name)
         {
             double end = Time.realtimeSinceStartupAsDouble + 8;
-            while (!_animator.GetCurrentAnimatorStateInfo(0).IsName(name))
+            while (true)
             {
+                AnimatorStateInfo state = _animator.GetCurrentAnimatorStateInfo(0);
+                if (state.IsName(name) && state.normalizedTime >= 0.3f && !_animator.IsInTransition(0)) break;
                 Assert.That(Time.realtimeSinceStartupAsDouble, Is.LessThan(end), name);
                 yield return null;
+            }
+
+            var clip = _animator.GetCurrentAnimatorClipInfo(0).Single();
+            Assert.That(clip.clip.name, Is.EqualTo(name));
+            Assert.That(clip.weight, Is.GreaterThan(0.95f), name);
+            var mesh = _animator.GetComponentInChildren<SkinnedMeshRenderer>();
+            Assert.That(mesh.enabled, Is.True, name);
+            var camera = _player.GetComponentInChildren<Camera>();
+            foreach (Transform bone in mesh.bones)
+            {
+                Vector3 point = camera.WorldToViewportPoint(bone.position);
+                Assert.That(point.z, Is.InRange(camera.nearClipPlane, camera.farClipPlane), bone.name);
+                Assert.That(point.x, Is.InRange(0f, 1f), bone.name);
+                Assert.That(point.y, Is.InRange(0f, 1f), bone.name);
             }
         }
 
